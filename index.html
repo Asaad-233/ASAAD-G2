@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="ar" x-data="portfolio()" :class="darkMode ? 'dark' : ''" :dir="lang === 'ar' ? 'rtl' : 'ltr'" x-cloak>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Asaad Mohamed | Elite Studio</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script defer src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&family=Inter:wght@400;700;900&display=swap" rel="stylesheet">
+    
+    <style>
+        [x-cloak] { display: none !important; }
+        
+        body { 
+            margin: 0; 
+            overflow-x: hidden; 
+            font-family: 'Inter', 'Cairo', sans-serif; 
+            transition: background-color 0.5s ease, color 0.5s ease; 
+            scroll-behavior: smooth; 
+        }
+
+        /* تنسيق الزجاج الذكي */
+        .dark .glass { background: rgba(255, 255, 255, 0.03); backdrop-filter: blur(15px); border: 1px solid rgba(255, 255, 255, 0.1); }
+        .light .glass { background: rgba(255, 255, 255, 0.7); backdrop-filter: blur(15px); border: 1px solid rgba(0, 122, 255, 0.1); box-shadow: 0 10px 30px rgba(0,0,0,0.05); }
+
+        /* ستايل الأيقونات المتطور */
+        .social-icon {
+            @apply flex items-center justify-center w-12 h-12 rounded-full transition-all duration-300;
+            background: rgba(0, 122, 255, 0.1);
+            border: 1px solid rgba(0, 122, 255, 0.2);
+            color: #007AFF;
+        }
+        .social-icon:hover { @apply -translate-y-1 shadow-lg shadow-blue-500/20 bg-blue-600 text-white border-transparent; }
+
+        /* أنميشن الخلفية */
+        @keyframes float {
+            0% { transform: translate(0, 0); }
+            50% { transform: translate(25px, 35px); }
+            100% { transform: translate(0, 0); }
+        }
+        .animate-bounce-slow { animation: float 15s infinite ease-in-out; }
+
+        /* خط الزمن */
+        .timeline-item { position: relative; padding-bottom: 2.5rem; border-right: 2px solid rgba(0, 122, 255, 0.2); padding-right: 2rem; }
+        .timeline-item::after { 
+            content: ''; position: absolute; top: 0; right: -9px; width: 16px; height: 16px; 
+            background: #007AFF; border-radius: 50%; box-shadow: 0 0 15px rgba(0, 122, 255, 0.5);
+        }
+        [dir="ltr"] .timeline-item { border-right: 0; border-left: 2px solid rgba(0, 122, 255, 0.2); padding-right: 0; padding-left: 2rem; }
+        [dir="ltr"] .timeline-item::after { right: auto; left: -9px; }
+
+        .footer-link { opacity: 0.5; transition: 0.3s; font-size: 0.85rem; }
+        .footer-link:hover { opacity: 1; color: #007AFF; transform: translateX(5px); }
+    </style>
+</head>
+<body :class="darkMode ? 'dark bg-[#020408] text-white' : 'light bg-[#f8fafc] text-[#1e293b]'">
+
+    <div class="fixed inset-0 z-[-1] overflow-hidden pointer-events-none">
+        <div class="absolute top-[-10%] left-[-10%] w-[60%] h-[60%] bg-blue-600/10 rounded-full blur-[120px] animate-pulse"></div>
+        <div class="absolute bottom-[-10%] right-[-10%] w-[50%] h-[50%] bg-blue-500/10 rounded-full blur-[100px] animate-bounce-slow"></div>
+        <div class="absolute inset-0 opacity-[0.03] dark:opacity-[0.05]" 
+             :style="darkMode 
+                ? 'background-image: linear-gradient(#fff 1px, transparent 1px), linear-gradient(90deg, #fff 1px, transparent 1px); background-size: 50px 50px;' 
+                : 'background-image: linear-gradient(#000 1px, transparent 1px), linear-gradient(90deg, #000 1px, transparent 1px); background-size: 50px 50px;'">
+        </div>
+    </div>
+
+    <nav class="fixed top-0 left-0 w-full z-[100] px-6 py-4 flex items-center justify-between backdrop-blur-md border-b border-white/5 shadow-sm">
+        <div class="flex items-center gap-4">
+            <button @click="mobileMenu = true" class="glass p-3 flex flex-col gap-1.5 w-12 hover:scale-110 transition-all">
+                <div class="h-0.5 w-full bg-current"></div>
+                <div class="h-0.5 w-2/3 bg-current"></div>
+            </button>
+        </div>
+        
+        <div class="w-12 h-12 glass flex items-center justify-center font-black text-lg border-blue-500/30 text-blue-500">AS</div>
+        
+        <div class="flex items-center gap-3 glass px-4 py-2 text-xs font-bold transition-all">
+            <button @click="toggleLang()" class="flex items-center gap-2 hover:text-blue-500 transition-all active:scale-90">
+                <i class="fa-solid fa-globe text-blue-500"></i>
+                <span x-text="lang === 'ar' ? 'English' : 'العربية'"></span>
+            </button>
+            <div class="w-[1px] h-3 bg-current opacity-20"></div>
+            <button @click="darkMode = !darkMode" class="hover:rotate-12 transition-transform">
+                <i class="fa-solid" :class="darkMode ? 'fa-sun text-yellow-400' : 'fa-moon text-blue-600'"></i>
+            </button>
+        </div>
+    </nav>
+
+    <div x-show="mobileMenu" x-transition.opacity class="fixed inset-0 z-[200] bg-black/60 backdrop-blur-md flex">
+        <div class="w-[320px] glass h-[95vh] m-auto ml-6 p-10 flex flex-col justify-between transition-all" :class="darkMode ? '' : 'bg-white text-slate-900'">
+            <div>
+                <button @click="mobileMenu = false" class="mb-10 opacity-50"><i class="fa-solid fa-arrow-left text-xl"></i></button>
+                <nav class="flex flex-col gap-6 font-bold uppercase text-sm">
+                    <a href="#home" @click="mobileMenu = false" x-text="lang === 'ar' ? 'الرئيسية' : 'Home'"></a>
+                    <a href="#experience" @click="mobileMenu = false" x-text="lang === 'ar' ? 'الخبرات' : 'Experience'"></a>
+                    <a href="#about" @click="mobileMenu = false" x-text="lang === 'ar' ? 'من أنا' : 'About Me'"></a>
+                </nav>
+            </div>
+            <div class="pt-6 border-t border-white/10 text-[11px] space-y-3 opacity-60">
+                <p class="uppercase font-black">Asaad Mohamed Studio</p>
+                <p dir="ltr">+970597792093</p>
+            </div>
+        </div>
+    </div>
+
+    <section id="home" class="min-h-screen flex flex-col items-center justify-center text-center px-6 pt-20">
+        <h1 class="text-6xl md:text-9xl font-black tracking-tighter mb-6 uppercase" 
+            :class="darkMode ? 'text-white' : 'text-slate-900'"
+            x-text="lang === 'ar' ? 'أسعد محمد' : 'Asaad Mohamed'"></h1>
+        <p class="text-xl opacity-50 max-w-2xl mx-auto mb-10 leading-relaxed"
+           x-text="lang === 'ar' ? 'مطور ومصمم تجارب رقمية تدمج الفن بالذكاء الاصطناعي.' : 'Developer and designer of digital experiences blending art with AI.'"></p>
+        <div class="flex flex-wrap justify-center gap-4">
+            <a href="#experience" class="glass px-10 py-4 font-bold hover:scale-105 transition-all" x-text="lang === 'ar' ? 'عرض الخبرات' : 'View Experience'"></a>
+            <a href="https://wa.me/970597792093" class="bg-blue-600 text-white px-10 py-4 rounded-full font-bold shadow-xl shadow-blue-600/30 hover:bg-blue-700 transition-all" x-text="lang === 'ar' ? 'تواصل الآن' : 'Contact Now'"></a>
+        </div>
+    </section>
+
+    <section id="experience" class="max-w-4xl mx-auto px-6 py-32">
+        <div class="text-center mb-20">
+            <p class="text-blue-500 font-bold tracking-widest uppercase text-xs mb-4">The Journey</p>
+            <h2 class="text-5xl font-black uppercase" x-text="lang === 'ar' ? 'الخبرة العملية' : 'Work Experience'"></h2>
+        </div>
+        
+        <div class="space-y-6">
+            <div class="timeline-item">
+                <span class="text-blue-500 font-bold text-sm">2023 - الآن</span>
+                <h3 class="text-2xl font-bold mt-1" x-text="lang === 'ar' ? 'أنظمة الذكاء الاصطناعي' : 'AI Systems'"></h3>
+                <p class="opacity-70 mt-3 leading-relaxed" 
+                   x-text="lang === 'ar' ? 'تطوير تطبيقات وأنظمة تعتمد على الذكاء الاصطناعي لأتمتة المهام وتحليل البيانات وتحسين تجربة المستخدم.' : 'Developing AI-based systems for task automation, data analysis, and UX improvement.'"></p>
+            </div>
+
+            <div class="timeline-item">
+                <span class="text-blue-500 font-bold text-sm">2021 - 2023</span>
+                <h3 class="text-2xl font-bold mt-1" x-text="lang === 'ar' ? 'برمجة المواقع الإلكترونية' : 'Web Programming'"></h3>
+                <p class="opacity-70 mt-3 leading-relaxed" x-text="lang === 'ar' ? 'بناء وتطوير المواقع الإلكترونية بأحدث التقنيات البرمجية.' : 'Building and developing websites using the latest software technologies.'"></p>
+            </div>
+
+            <div class="timeline-item">
+                <span class="text-blue-500 font-bold text-sm">2020 - 2021</span>
+                <h3 class="text-2xl font-bold mt-1" x-text="lang === 'ar' ? 'تصميم الواجهات الحديثة' : 'Modern UI Design'"></h3>
+                <p class="opacity-70 mt-3 leading-relaxed" x-text="lang === 'ar' ? 'تصميم واجهات مستخدم عصرية تركز على الإبداع وسهولة الاستخدام.' : 'Designing modern user interfaces focused on creativity and usability.'"></p>
+            </div>
+
+            <div class="timeline-item border-none pb-0">
+                <span class="text-blue-500 font-bold text-sm">2019 - 2020</span>
+                <h3 class="text-2xl font-bold mt-1" x-text="lang === 'ar' ? 'تطوير المشاريع وتحسينها' : 'Project Development' Exhibition"></h3>
+                <p class="opacity-70 mt-3 leading-relaxed" x-text="lang === 'ar' ? 'العمل على تحسين أداء المشاريع القائمة ورفع كفاءتها التقنية.' : 'Working on optimizing existing projects and enhancing their technical efficiency.'"></p>
+            </div>
+        </div>
+    </section>
+
+    <section id="about" class="max-w-7xl mx-auto px-6 py-32 grid grid-cols-1 md:grid-cols-2 gap-20 items-center">
+        <div class="relative group">
+            <div class="glass aspect-square overflow-hidden rounded-[3rem] p-2">
+                <img src="https://images.unsplash.com/photo-1517694712202-14dd9538aa97?q=80" alt="Work Space" class="w-full h-full object-cover rounded-[2.5rem] grayscale group-hover:grayscale-0 transition-all duration-1000">
+            </div>
+        </div>
+        <div class="space-y-6">
+            <p class="text-blue-500 font-bold tracking-widest uppercase text-xs">The Visionary</p>
+            <h2 class="text-5xl font-black uppercase" x-text="lang === 'ar' ? 'عن أسعد محمد' : 'About Asaad Mohamed'"></h2>
+            <p class="opacity-60 leading-relaxed text-lg" 
+               x-text="lang === 'ar' ? 'أنا متخصص في بناء الهويات الرقمية التي لا تكتفي بالجمال فقط، بل تركز على الأداء والابتكار. أسعى دائماً لتقديم حلول برمجية خارج الصندوق.' : 'I specialize in building digital identities that focus on performance and innovation, not just beauty. I always strive for out-of-the-box software solutions.'"></p>
+            <div class="flex gap-4 pt-4">
+                <a href="#" class="social-icon"><i class="fa-brands fa-linkedin-in text-xl"></i></a>
+                <a href="#" class="social-icon"><i class="fa-brands fa-github text-xl"></i></a>
+                <a href="#" class="social-icon"><i class="fa-brands fa-instagram text-xl"></i></a>
+            </div>
+        </div>
+    </section>
+
+    <footer class="mt-40 border-t border-gray-500/10 pt-20 pb-10 px-6">
+        <div class="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-4 gap-16 mb-20">
+            <div class="col-span-1 md:col-span-1 space-y-6">
+                <div class="w-12 h-12 glass flex items-center justify-center font-black text-blue-500">AS</div>
+                <p class="text-xs opacity-40 leading-relaxed" x-text="lang === 'ar' ? 'نحول الأفكار المعقدة إلى واقع رقمي ملموس.' : 'Turning complex ideas into tangible digital reality.'"></p>
+            </div>
+            <div>
+                <h5 class="text-sm font-black mb-6 uppercase tracking-widest text-blue-500" x-text="lang === 'ar' ? 'روابط سريعة' : 'Quick Links'"></h5>
+                <ul class="space-y-4 flex flex-col text-xs">
+                    <a href="#home" class="footer-link" x-text="lang === 'ar' ? 'الرئيسية' : 'Home'"></a>
+                    <a href="#experience" class="footer-link" x-text="lang === 'ar' ? 'الخبرات' : 'Experience'"></a>
+                    <a href="#about" class="footer-link" x-text="lang === 'ar' ? 'من نحن' : 'About'"></a>
+                </ul>
+            </div>
+            <div>
+                <h5 class="text-sm font-black mb-6 uppercase tracking-widest text-blue-500" x-text="lang === 'ar' ? 'تواصل معنا' : 'Contact Us'"></h5>
+                <ul class="space-y-4 text-xs opacity-50">
+                    <li>Gaza, Palestine</li>
+                    <li>info@asaadstudio.com</li>
+                    <li dir="ltr">+970597792093</li>
+                </ul>
+            </div>
+            <div>
+                <h5 class="text-sm font-black mb-6 uppercase tracking-widest text-blue-500" x-text="lang === 'ar' ? 'النشرة البريدية' : 'Newsletter'"></h5>
+                <div class="flex gap-2">
+                    <input type="email" placeholder="Email" class="glass bg-white/5 flex-1 px-4 py-3 text-xs outline-none focus:border-blue-500">
+                    <button class="bg-blue-600 text-white px-4 py-3 rounded-xl hover:bg-blue-700 transition-all"><i class="fa-solid fa-paper-plane"></i></button>
+                </div>
+            </div>
+        </div>
+        <div class="max-w-7xl mx-auto text-center border-t border-gray-500/10 pt-10">
+            <p class="text-[10px] font-black uppercase tracking-[0.5em] opacity-30">All Rights Reserved &copy; 2026 Asaad Mohamed</p>
+        </div>
+    </footer>
+
+    <script>
+        function portfolio() {
+            return {
+                lang: 'ar', 
+                darkMode: true, 
+                mobileMenu: false,
+                toggleLang() { 
+                    this.lang = this.lang === 'ar' ? 'en' : 'ar'; 
+                    document.documentElement.dir = this.lang === 'ar' ? 'rtl' : 'ltr';
+                    document.documentElement.lang = this.lang;
+                }
+            }
+        }
+    </script>
+</body>
+</html>
